@@ -3,7 +3,7 @@
 *.env
 !.env.example
 secrets.py
-**/config.py
+firmware/pico/config.py
 *service-account*.json
 *firebase-adminsdk*.json
 google-services.json

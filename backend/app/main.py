@@ -37,7 +37,7 @@ def create_app(settings: Optional[Settings] = None, engine: Optional[AnalysisEng
     db = Database(s.database_url)
     db.create_all()
     if s.seed_demo:
-        seed_demo(db)
+        seed_demo(db, s.demo_password)
     ws = ConnectionManager()
     notifier = Notifier(FCMSender(s.firebase_credentials_path),
                         TelegramSender(s.telegram_enabled, s.telegram_bot_token, s.telegram_chat_id))

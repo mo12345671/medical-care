@@ -14,7 +14,7 @@ export function createHttpApi(getBaseUrl: () => string, getToken: () => string |
     try {
       res = await fetch(`${base}${path}`, {
         method,
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch {

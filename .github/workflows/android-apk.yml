@@ -1,4 +1,4 @@
-# Builds a standalone Android APK (demo mode, no server or Expo Go needed) on every push to main.
+# Builds a standalone Android APK on every push to main (Real monitor + Demo mode, no Expo Go needed).
 # Download it from the repo's Releases page ("latest-apk").
 name: Android APK
 
@@ -19,8 +19,10 @@ jobs:
       run:
         working-directory: mobile
     env:
-      EXPO_PUBLIC_MOCK: "1"
       CI: "1"
+      # Fixed server address (e.g. https://name.ngrok-free.app), kept in the repo secret SERVER_URL so it is
+      # not public. Without it the app opens in Demo mode and the address can be typed on the sign-in screen.
+      EXPO_PUBLIC_API_URL: ${{ secrets.SERVER_URL }}
     steps:
       - uses: actions/checkout@v5
 
@@ -62,9 +64,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: Latest APK (demo mode)
+          name: Latest APK
           body: |
-            Standalone Android app in demo mode. Works on any Wi-Fi or mobile data, no laptop or Expo Go needed.
+            Standalone Android app. "Real monitor" connects to the laptop server (start-server.bat); "Demo" shows sample data.
             Not a medical device. Thresholds are not clinically reviewed.
           files: neonatal-monitor.apk
           make_latest: true

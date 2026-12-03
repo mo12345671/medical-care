@@ -80,7 +80,7 @@ cd backend; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt 
 ```powershell
 cd backend; .venv\Scripts\uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
-- API docs: http://localhost:8000/docs. A demo account is created on first start: `demo@example.com` / `demo-password-123`, with 9 babies linked to `device01`–`device09`. These match `tools/simulator.py --all`.
+- API docs: http://localhost:8000/docs. A demo account is created on first start: `demo@example.com`, password = `DEMO_PASSWORD` in `.env` (set a strong one), with 9 babies linked to `device01`–`device09`. These match `tools/simulator.py --all`.
 - Docker (PostgreSQL): `docker compose up --build`.
 
 ### Environment variables (`.env`)
@@ -98,11 +98,16 @@ cd backend; .venv\Scripts\uvicorn app.main:app --host 0.0.0.0 --port 8000
 | `LLM_PROVIDER` (`none`/`anthropic`), `ANTHROPIC_API_KEY`, `LLM_MODEL` | Optional AI-written explanations (backend only) |
 
 ### Real data on the phone from any network (laptop server)
-1. Double-click **`start-server.bat`**. It starts the backend and a free Cloudflare tunnel (`tools/bin/cloudflared.exe`) and shows an address like `https://xxxx.trycloudflare.com`. The address is also copied to the clipboard and saved in `server-url.txt`.
-2. In the app's sign-in screen, choose **Real monitor**, paste the address, and sign in with `demo@example.com` / `demo-password-123`.
-3. On the Pico, set `DEVICE_ID = "device01"` in `config.py` (linked to the first demo baby), or add your own device ID under **More → Devices**.
+**One-time setup for a fixed address (recommended):**
+1. Create a free account at https://dashboard.ngrok.com. Copy **Your Authtoken**, and under **Domains** create your free static domain (e.g. `name.ngrok-free.app`).
+2. Put them in `.env` as `NGROK_AUTHTOKEN=` and `NGROK_DOMAIN=`, and save `ngrok.exe` (from https://ngrok.com/download, Windows) as `tools/bin/ngrok.exe`.
+3. In GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**, name `SERVER_URL`, value `https://name.ngrok-free.app`. Re-run the **Android APK** workflow; the new APK has the address built in.
 
-Keep the window open and the laptop on with the lid open; the script stops Windows from sleeping. The address changes each time the script restarts, so enter the new one in the app (sign out → sign-in screen).
+**Every time:** double-click **`start-server.bat`**, wait for **READY**, open the app. The window also shows the sign-in password (`DEMO_PASSWORD` in `.env`).
+
+Without ngrok settings the script falls back to a free Cloudflare tunnel (`tools/bin/cloudflared.exe`) whose address changes each time; paste it on the sign-in screen (**Real monitor → Server address**).
+
+On the Pico, set `DEVICE_ID = "device01"` in `config.py` (shown as "Baby Normal"), or add your own device ID under **More → Devices**. Keep the laptop on with the lid open; the script stops Windows from sleeping.
 
 ## 5. Android app (Expo)
 **Ready-made APK:** https://github.com/mo12345671/medical-care/releases/download/latest-apk/neonatal-monitor.apk (built by GitHub on every push to `main`). Choose **Demo** or **Real monitor** on the sign-in screen.
