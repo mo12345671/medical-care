@@ -54,13 +54,23 @@ def now_s():
     return time.ticks_ms() // 1000
 
 
+# Wi-Fi networks to try in turn: WIFI_NETWORKS = [("name", "password"), ...] in config.py,
+# or the single WIFI_SSID / WIFI_PASSWORD. Lets one Pico work at home and at the client's.
+WIFI_LIST = list(getattr(config, "WIFI_NETWORKS", None) or [(config.WIFI_SSID, config.WIFI_PASSWORD)])
+wifi_index = 0
+
+
 def wifi_up():
+    global wifi_index
     if wlan.isconnected():
         return True
     if wifi_backoff.ready(now_s()):
         wlan.active(True)
         wlan.config(pm=0xa11140)       # disable power save for steady MQTT
-        wlan.connect(config.WIFI_SSID, config.WIFI_PASSWORD)  # non-blocking; checked next loop
+        ssid, password = WIFI_LIST[wifi_index % len(WIFI_LIST)]
+        wifi_index += 1                # next attempt tries the next network
+        print("Wi-Fi: trying", ssid)
+        wlan.connect(ssid, password)   # non-blocking; checked next loop
         wifi_backoff.failed(now_s())
     return False
 

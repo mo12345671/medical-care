@@ -33,3 +33,6 @@ mobile/.env
 # downloaded tunnel program
 tools/bin/
 server-url.txt
+
+# client packages
+*.zip
