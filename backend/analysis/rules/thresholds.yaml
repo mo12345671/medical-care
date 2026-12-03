@@ -1,0 +1,167 @@
+# ---------------------------------------------------------------------------
+# Neonatal monitoring thresholds. THE ONLY PLACE THRESHOLDS MAY LIVE.
+#
+#   *** NOT CLINICALLY REVIEWED ***
+#   Every value below is an initial engineering estimate taken from published
+#   reference ranges. A qualified neonatal clinician must review every entry
+#   and set clinically_reviewed: true before any real use. While any entry is
+#   false, the app shows "thresholds not clinically reviewed".
+#
+# TEMPERATURE IS SKIN TEMPERATURE. The MAX30205 measures skin (surface)
+# temperature, which in a newborn is typically ~0.5-1.0 C below core
+# (axillary/rectal) temperature and changes with clothing, room temperature and
+# sensor contact. Thresholds below are therefore skin values derived from core
+# references with an assumed offset; they are NOT core-temperature cut-offs.
+# ---------------------------------------------------------------------------
+version: 1
+skin_temperature_note: >-
+  Temperature is measured on the skin, not the core. Skin readings are usually
+  lower than an under-arm or rectal reading and are affected by clothing, room
+  temperature and how well the sensor touches the skin.
+preterm_below_weeks: 37
+
+quality:
+  temp_physical_range: [25.0, 45.0]      # outside -> invalid (impossible for a living baby's skin)
+  hr_physical_range: [30, 300]           # outside -> invalid
+  hr_quality_invalid_below: 0.30
+  hr_quality_questionable_below: 0.60
+  max_temp_jump_c: 1.5                   # between readings <= jump_window_s apart -> invalid for that metric
+  max_hr_jump_bpm: 80                    # -> questionable (HR can change quickly, temp cannot)
+  jump_window_s: 30
+  stale_after_s: 300                     # reading older than this when processed -> questionable
+  future_tolerance_s: 60
+  max_gap_s: 60                          # a gap longer than this breaks a "sustained" streak
+  sensor_alert_after_invalid_readings: 3
+
+sources:
+  WHO_1997: "WHO. Thermal protection of the newborn: a practical guide. WHO/RHT/MSM/97.2, 1997 (normal axillary 36.5-37.5 C; cold stress 36.0-36.4; moderate hypothermia 32.0-35.9)."
+  NICE_NG143: "NICE NG143 Fever in under 5s: assessment and initial management (2019, updated 2021): temperature >= 38 C in infants under 3 months is high risk."
+  FLEMING_2011: "Fleming S, et al. Normal ranges of heart rate and respiratory rate in children from birth to 18 years. Lancet 2011;377:1011-18 (birth: 1st-99th centile ~90-164 bpm awake)."
+  AHA_PALS_2020: "AHA PALS 2020 normal heart rates: newborn to 3 months awake 100-205, asleep 90-160 bpm."
+  SKIN_OFFSET: "Project assumption: newborn abdominal skin temperature ~0.5-1.0 C below core in a thermoneutral environment (WHO 1997 describes normal skin temperature as lower than core)."
+
+# Rule definitions: what is checked and how long it must persist.
+# kind: level (value vs threshold, sustained) | rate (change over window)
+rules:
+  TEMP_LOW_WARN:  {metric: temperature_c, kind: level, op: lt, severity: warning,  sustain_readings: 3, sustain_seconds: 30}
+  TEMP_LOW_CRIT:  {metric: temperature_c, kind: level, op: lt, severity: critical, sustain_readings: 3, sustain_seconds: 20}
+  TEMP_HIGH_WARN: {metric: temperature_c, kind: level, op: gt, severity: warning,  sustain_readings: 3, sustain_seconds: 30}
+  TEMP_HIGH_CRIT: {metric: temperature_c, kind: level, op: gt, severity: critical, sustain_readings: 3, sustain_seconds: 20}
+  HR_LOW_WARN:    {metric: heart_rate_bpm, kind: level, op: lt, severity: warning,  sustain_readings: 3, sustain_seconds: 20}
+  HR_LOW_CRIT:    {metric: heart_rate_bpm, kind: level, op: lt, severity: critical, sustain_readings: 3, sustain_seconds: 15}
+  HR_HIGH_WARN:   {metric: heart_rate_bpm, kind: level, op: gt, severity: warning,  sustain_readings: 3, sustain_seconds: 30}
+  HR_HIGH_CRIT:   {metric: heart_rate_bpm, kind: level, op: gt, severity: critical, sustain_readings: 3, sustain_seconds: 20}
+  TEMP_RISE_FAST: {metric: temperature_c, kind: rate, op: gt, severity: warning, window_seconds: 600, min_readings: 6}
+  TEMP_FALL_FAST: {metric: temperature_c, kind: rate, op: lt, severity: warning, window_seconds: 600, min_readings: 6}
+
+# Threshold values per age group. age_days is inclusive [min, max].
+groups:
+  - id: term_0_7
+    gestation: term
+    age_days: [0, 7]
+    thresholds:
+      TEMP_LOW_WARN:  {value: 35.5, source: "WHO_1997 + SKIN_OFFSET (cold stress <36.5 core)", clinically_reviewed: false}
+      TEMP_LOW_CRIT:  {value: 34.5, source: "WHO_1997 + SKIN_OFFSET (moderate hypothermia <36.0 core)", clinically_reviewed: false}
+      TEMP_HIGH_WARN: {value: 37.5, source: "WHO_1997 + SKIN_OFFSET (upper normal 37.5 core)", clinically_reviewed: false}
+      TEMP_HIGH_CRIT: {value: 38.0, source: "NICE_NG143 + SKIN_OFFSET (>=38 core high risk <3 months)", clinically_reviewed: false}
+      HR_LOW_WARN:    {value: 100, source: "AHA_PALS_2020; FLEMING_2011", clinically_reviewed: false}
+      HR_LOW_CRIT:    {value: 80, source: "AHA_PALS_2020 (below asleep lower bound 90)", clinically_reviewed: false}
+      HR_HIGH_WARN:   {value: 180, source: "FLEMING_2011 (above 99th centile 164)", clinically_reviewed: false}
+      HR_HIGH_CRIT:   {value: 210, source: "AHA_PALS_2020 (above awake upper bound 205)", clinically_reviewed: false}
+      TEMP_RISE_FAST: {value: 0.8, unit: "C per window", source: "Engineering estimate; no published neonatal rate threshold found", clinically_reviewed: false}
+      TEMP_FALL_FAST: {value: -0.8, unit: "C per window", source: "Engineering estimate; no published neonatal rate threshold found", clinically_reviewed: false}
+  - id: term_8_28
+    gestation: term
+    age_days: [8, 28]
+    thresholds:
+      TEMP_LOW_WARN:  {value: 35.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_LOW_CRIT:  {value: 34.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_WARN: {value: 37.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_CRIT: {value: 38.0, source: "NICE_NG143 + SKIN_OFFSET", clinically_reviewed: false}
+      HR_LOW_WARN:    {value: 100, source: "AHA_PALS_2020; FLEMING_2011", clinically_reviewed: false}
+      HR_LOW_CRIT:    {value: 80, source: "AHA_PALS_2020", clinically_reviewed: false}
+      HR_HIGH_WARN:   {value: 185, source: "FLEMING_2011 (1 month 99th centile ~180)", clinically_reviewed: false}
+      HR_HIGH_CRIT:   {value: 215, source: "AHA_PALS_2020", clinically_reviewed: false}
+      TEMP_RISE_FAST: {value: 0.8, source: "Engineering estimate", clinically_reviewed: false}
+      TEMP_FALL_FAST: {value: -0.8, source: "Engineering estimate", clinically_reviewed: false}
+  - id: term_29_90
+    gestation: term
+    age_days: [29, 90]
+    thresholds:
+      TEMP_LOW_WARN:  {value: 35.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_LOW_CRIT:  {value: 34.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_WARN: {value: 37.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_CRIT: {value: 38.0, source: "NICE_NG143 + SKIN_OFFSET", clinically_reviewed: false}
+      HR_LOW_WARN:    {value: 95, source: "AHA_PALS_2020 (asleep lower bound 90)", clinically_reviewed: false}
+      HR_LOW_CRIT:    {value: 75, source: "AHA_PALS_2020", clinically_reviewed: false}
+      HR_HIGH_WARN:   {value: 185, source: "FLEMING_2011 (3 months 99th centile ~180)", clinically_reviewed: false}
+      HR_HIGH_CRIT:   {value: 210, source: "AHA_PALS_2020", clinically_reviewed: false}
+      TEMP_RISE_FAST: {value: 0.8, source: "Engineering estimate", clinically_reviewed: false}
+      TEMP_FALL_FAST: {value: -0.8, source: "Engineering estimate", clinically_reviewed: false}
+  - id: preterm_0_28
+    gestation: preterm
+    age_days: [0, 28]
+    thresholds:
+      TEMP_LOW_WARN:  {value: 35.8, source: "WHO_1997 + SKIN_OFFSET; preterm babies lose heat faster, so the margin is narrower", clinically_reviewed: false}
+      TEMP_LOW_CRIT:  {value: 35.0, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_WARN: {value: 37.3, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_CRIT: {value: 37.8, source: "NICE_NG143 + SKIN_OFFSET", clinically_reviewed: false}
+      HR_LOW_WARN:    {value: 100, source: "AHA_PALS_2020", clinically_reviewed: false}
+      HR_LOW_CRIT:    {value: 80, source: "AHA_PALS_2020", clinically_reviewed: false}
+      HR_HIGH_WARN:   {value: 190, source: "FLEMING_2011 (preterm resting HR runs higher)", clinically_reviewed: false}
+      HR_HIGH_CRIT:   {value: 220, source: "AHA_PALS_2020", clinically_reviewed: false}
+      TEMP_RISE_FAST: {value: 0.6, source: "Engineering estimate", clinically_reviewed: false}
+      TEMP_FALL_FAST: {value: -0.6, source: "Engineering estimate", clinically_reviewed: false}
+  - id: preterm_29_90
+    gestation: preterm
+    age_days: [29, 90]
+    thresholds:
+      TEMP_LOW_WARN:  {value: 35.6, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_LOW_CRIT:  {value: 34.8, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_WARN: {value: 37.5, source: "WHO_1997 + SKIN_OFFSET", clinically_reviewed: false}
+      TEMP_HIGH_CRIT: {value: 38.0, source: "NICE_NG143 + SKIN_OFFSET", clinically_reviewed: false}
+      HR_LOW_WARN:    {value: 100, source: "AHA_PALS_2020", clinically_reviewed: false}
+      HR_LOW_CRIT:    {value: 80, source: "AHA_PALS_2020", clinically_reviewed: false}
+      HR_HIGH_WARN:   {value: 185, source: "FLEMING_2011", clinically_reviewed: false}
+      HR_HIGH_CRIT:   {value: 215, source: "AHA_PALS_2020", clinically_reviewed: false}
+      TEMP_RISE_FAST: {value: 0.8, source: "Engineering estimate", clinically_reviewed: false}
+      TEMP_FALL_FAST: {value: -0.8, source: "Engineering estimate", clinically_reviewed: false}
+
+# Fixed, approved-wording recommendations (also subject to clinical review).
+recommendations:
+  TEMP_LOW:
+    en: "Check that your baby is dry, covered, and the room is warm. Hold your baby skin-to-skin and re-check the sensor position. If it stays low, call your doctor."
+    ar: "تأكد أن طفلك جاف ومغطى وأن الغرفة دافئة. احمل طفلك ملاصقاً لجلدك وتحقق من وضع الحساس. إذا بقيت منخفضة، اتصل بطبيبك."
+  TEMP_HIGH:
+    en: "Check that your baby is not over-wrapped and the room is not too hot. Re-check the sensor position. If it stays high, call your doctor."
+    ar: "تأكد أن طفلك غير ملفوف بأغطية كثيرة وأن الغرفة ليست حارة جداً. تحقق من وضع الحساس. إذا بقيت مرتفعة، اتصل بطبيبك."
+  HR_LOW:
+    en: "Look at your baby now: colour, breathing and response to touch. Re-check the sensor. If your baby seems unwell, get medical help."
+    ar: "انظر إلى طفلك الآن: لونه وتنفسه واستجابته للمس. تحقق من الحساس. إذا بدا طفلك متعباً، اطلب المساعدة الطبية."
+  HR_HIGH:
+    en: "Check if your baby is crying, feeding or too warm, and let them settle. Re-check the sensor. If it stays high while calm, call your doctor."
+    ar: "تحقق إن كان طفلك يبكي أو يرضع أو يشعر بالحر، واتركه يهدأ. تحقق من الحساس. إذا بقي مرتفعاً وهو هادئ، اتصل بطبيبك."
+  TEMP_TREND:
+    en: "The temperature is changing quickly. Check clothing, room temperature and the sensor, and keep watching."
+    ar: "درجة الحرارة تتغير بسرعة. تحقق من الملابس وحرارة الغرفة والحساس، واستمر في المراقبة."
+  ML_TREND:
+    en: "The readings look different from your baby's usual pattern. Keep watching and check the sensor."
+    ar: "القراءات تبدو مختلفة عن النمط المعتاد لطفلك. استمر في المراقبة وتحقق من الحساس."
+  SENSOR:
+    en: "The sensor reading is not reliable. Check that the sensor is attached properly and the device is charged."
+    ar: "قراءة الحساس غير موثوقة. تأكد أن الحساس مثبت جيداً وأن الجهاز مشحون."
+  CRITICAL_SUFFIX:
+    en: "If you are worried, contact emergency services or your doctor now. Do not wait for the app."
+    ar: "إذا كنت قلقاً، اتصل بالإسعاف أو بطبيبك الآن. لا تنتظر التطبيق."
+
+rule_recommendation:
+  TEMP_LOW_WARN: TEMP_LOW
+  TEMP_LOW_CRIT: TEMP_LOW
+  TEMP_HIGH_WARN: TEMP_HIGH
+  TEMP_HIGH_CRIT: TEMP_HIGH
+  HR_LOW_WARN: HR_LOW
+  HR_LOW_CRIT: HR_LOW
+  HR_HIGH_WARN: HR_HIGH
+  HR_HIGH_CRIT: HR_HIGH
+  TEMP_RISE_FAST: TEMP_TREND
+  TEMP_FALL_FAST: TEMP_TREND

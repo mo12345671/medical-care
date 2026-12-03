@@ -1,0 +1,35 @@
+{
+  "file": "newborn_health_monitoring_with_risk_updated-v4.csv",
+  "rows": 6000,
+  "missing": 0,
+  "labels_present": false,
+  "time_order_present": false,
+  "baby_id_present": false,
+  "note": "Cannot compute precision/recall/sensitivity: the file has no labels. Values are compared with the term 0-7 day thresholds as if they were skin temperature (measurement site unknown).",
+  "share_temp_above_warning": 0.997,
+  "share_temp_above_critical": 0.861,
+  "share_hr_below_warning": 0.334,
+  "share_hr_below_critical": 0.0,
+  "describe": {
+    "temperature_c": {
+      "count": 6000.0,
+      "mean": 38.4,
+      "std": 0.32,
+      "min": 37.2,
+      "25%": 38.2,
+      "50%": 38.4,
+      "75%": 38.6,
+      "max": 39.5
+    },
+    "heart_rate_bpm": {
+      "count": 6000.0,
+      "mean": 101.73,
+      "std": 5.65,
+      "min": 80.0,
+      "25%": 98.0,
+      "50%": 102.0,
+      "75%": 106.0,
+      "max": 120.0
+    }
+  }
+}

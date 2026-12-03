@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Neonatal monitor MQTT contract",
+  "topics": {
+    "baby-monitor/{device_id}/telemetry": "device -> backend, QoS 1, payload = Telemetry",
+    "baby-monitor/{device_id}/status": "device -> backend, retained, 'online' | 'offline' (Last Will) or DeviceStatus JSON",
+    "baby-monitor/{device_id}/alerts": "backend -> listeners",
+    "baby-monitor/{device_id}/commands": "backend -> device, e.g. {\"cmd\": \"set_interval\", \"seconds\": 5} or {\"cmd\": \"reboot\"}"
+  },
+  "definitions": {
+    "Telemetry": {
+      "properties": {
+        "device_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "temperature_c": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": -50,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature C"
+        },
+        "heart_rate_bpm": {
+          "anyOf": [
+            {
+              "maximum": 400,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heart Rate Bpm"
+        },
+        "hr_signal_quality": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Hr Signal Quality",
+          "type": "number"
+        },
+        "temp_sensor_ok": {
+          "title": "Temp Sensor Ok",
+          "type": "boolean"
+        },
+        "hr_sensor_ok": {
+          "title": "Hr Sensor Ok",
+          "type": "boolean"
+        },
+        "fw_version": {
+          "maxLength": 32,
+          "title": "Fw Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "seq",
+        "ts",
+        "hr_signal_quality",
+        "temp_sensor_ok",
+        "hr_sensor_ok",
+        "fw_version"
+      ],
+      "title": "Telemetry",
+      "type": "object"
+    },
+    "DeviceStatus": {
+      "description": "Payload on baby-monitor/{id}/status. Plain 'online'/'offline' strings are also accepted.",
+      "properties": {
+        "status": {
+          "enum": [
+            "online",
+            "offline"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fw_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fw Version"
+        },
+        "ts": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ts"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "DeviceStatus",
+      "type": "object"
+    }
+  }
+}

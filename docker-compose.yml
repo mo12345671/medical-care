@@ -1,0 +1,27 @@
+# Backend + PostgreSQL.  Usage:  docker compose up --build   (reads ./.env for HiveMQ, JWT, Firebase, LLM settings)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: neonatal
+      POSTGRES_USER: neonatal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neonatal"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://neonatal:${POSTGRES_PASSWORD:-change-me-local-only}@db:5432/neonatal
+      ML_MODEL_PATH: /srv/ml/models/anomaly_model.joblib
+      FIREBASE_CREDENTIALS_PATH: ${FIREBASE_CREDENTIALS_PATH_IN_CONTAINER:-}
+    volumes:
+      - ./secrets:/srv/secrets:ro          # put firebase-service-account.json here (gitignored)
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:

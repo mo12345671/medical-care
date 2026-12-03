@@ -1,0 +1,31 @@
+# secrets
+.env
+*.env
+!.env.example
+secrets.py
+**/config.py
+*service-account*.json
+*firebase-adminsdk*.json
+google-services.json
+*.pem
+*.key
+*.crt
+*.p12
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+*.sqlite3
+# node / expo
+node_modules/
+.expo/
+mobile/android/
+mobile/ios/
+dist/
+
+# logs / local secrets
+*.log
+secrets/
+mobile/.env

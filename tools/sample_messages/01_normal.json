@@ -1,0 +1,1 @@
+{"device_id": "device01", "seq": 1532, "ts": "2026-12-02T18:30:05Z", "temperature_c": 36.5, "heart_rate_bpm": 138, "hr_signal_quality": 0.86, "temp_sensor_ok": true, "hr_sensor_ok": true, "fw_version": "0.1.0"}

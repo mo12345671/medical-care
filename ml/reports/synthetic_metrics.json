@@ -1,0 +1,41 @@
+{
+  "data": "SYNTHETIC test babies (30% held out by baby). NOT real patients.",
+  "isolation_forest_plus_z_voted": {
+    "precision": 0.896,
+    "recall_sensitivity": 0.68,
+    "specificity": 0.987,
+    "f1": 0.773,
+    "confusion_matrix": {
+      "tn": 13362,
+      "fp": 172,
+      "fn": 695,
+      "tp": 1476
+    },
+    "n": 15705
+  },
+  "baseline_rolling_z_only_voted": {
+    "precision": 0.935,
+    "recall_sensitivity": 0.679,
+    "specificity": 0.992,
+    "f1": 0.787,
+    "confusion_matrix": {
+      "tn": 13431,
+      "fp": 103,
+      "fn": 697,
+      "tp": 1474
+    },
+    "n": 15705
+  },
+  "per_scenario_sensitivity": {
+    "normal": "no abnormal readings; flagged 0.1% of readings",
+    "fever": 0.763,
+    "hypothermia": 0.819,
+    "tachycardia": 0.616,
+    "bradycardia": 0.57,
+    "drift": 0.848,
+    "dropout": "no abnormal readings; flagged 0.0% of readings",
+    "noisy": "no abnormal readings; flagged 5.1% of readings"
+  },
+  "false_flag_rate_on_normal_sessions": 0.0094,
+  "threshold": 0.5870478295224492
+}
