@@ -28,7 +28,7 @@ const en = {
               disclaimer: "Disclaimer", system: "System status", thresholds: "Thresholds", reviewed: "Clinically reviewed", ml: "ML model",
               llm: "AI explanations", push: "Push notifications", on: "On", off: "Off", mock: "Demo mode (sample data)", server: "Server", changeServer: "To change the server, sign out." },
   more: { profile: "Baby profile", devices: "Devices", settings: "Settings", selectBaby: "Baby" },
-  disclaimer: { title: "Before you start", body: "This app supports monitoring at home. It does not replace medical care or a certified medical device. Readings can be wrong: the temperature is measured on the skin, and the pulse sensor was not designed for newborns. Alert thresholds have not been clinically reviewed. If you are worried about your baby, contact your doctor or emergency services. Do not wait for the app.", accept: "I understand" },
+  disclaimer: { title: "Before you start", body: "This app supports monitoring at home. It does not replace medical care or a certified medical device. Readings can be wrong: the temperature is measured on the skin, and the heart-rate (ECG) sensor is a hobby module, not a medical device. Alert thresholds have not been clinically reviewed. If you are worried about your baby, contact your doctor or emergency services. Do not wait for the app.", accept: "I understand" },
   common: { retry: "Retry", error: "Something went wrong", loading: "Loading…", cancel: "Cancel" },
 };
 export default en;

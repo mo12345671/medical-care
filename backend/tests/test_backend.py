@@ -27,7 +27,8 @@ NOW = datetime.now(timezone.utc).replace(microsecond=0)
 def app(tmp_path):
     s = Settings(database_url=f"sqlite:///{(tmp_path / 't.db').as_posix()}", mqtt_enabled=False, seed_demo=True,
                  firebase_credentials_path="", telegram_enabled=False, escalation_after_seconds=60,
-                 alert_cooldown_seconds=300, offline_after_seconds=30, jwt_secret="test-secret")
+                 alert_cooldown_seconds=300, offline_after_seconds=30, jwt_secret="test-secret",
+                 demo_password="")   # tests use the built-in password, never the one in .env
     return create_app(s, engine=AnalysisEngine(model=None), start_background=False)
 
 

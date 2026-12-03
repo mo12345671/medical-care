@@ -36,3 +36,6 @@ server-url.txt
 
 # client packages
 *.zip
+
+# evidence report: screenshots show the private server address
+docs/evidence/
