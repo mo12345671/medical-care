@@ -75,6 +75,7 @@ def main() -> None:
     for dev_id, *rest in specs:
         dev = SimDevice(dev_id, scenario=rest[0] if rest else "normal",
                         interval_s=args.interval, onset_s=args.onset)
+        dev.seq = int(time.time())     # fresh seq numbers on every run, like the Pico after a reboot
         # simulated time advances with wall clock, so the ts stays realistic
         t = threading.Thread(target=run_device, args=(dev, args.count, stop), daemon=True)
         t.start()

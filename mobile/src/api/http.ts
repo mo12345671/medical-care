@@ -1,18 +1,25 @@
-import { API_URL, WS_URL } from "../config";
+import { wsUrl } from "../config";
 import type { Alert, Analysis, Api, Baby, Device, Latest, LiveEvent, Reading, SystemInfo } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-export function createHttpApi(getToken: () => string | null, onUnauthorized: () => void): Api {
+export function createHttpApi(getBaseUrl: () => string, getToken: () => string | null, onUnauthorized: () => void): Api {
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const token = getToken();
-    const res = await fetch(`${API_URL}${path}`, {
-      method,
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const base = getBaseUrl();
+    if (!base) throw new ApiError(0, "No server address set");
+    let res: Response;
+    try {
+      res = await fetch(`${base}${path}`, {
+        method,
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      throw new ApiError(0, `Cannot reach the server at ${base}`);
+    }
     if (res.status === 401 && token) onUnauthorized();
     if (!res.ok) {
       let detail = res.statusText;
@@ -50,7 +57,7 @@ export function createHttpApi(getToken: () => string | null, onUnauthorized: () 
       let ping: ReturnType<typeof setInterval> | undefined;
       let retry: ReturnType<typeof setTimeout> | undefined;
       const open = () => {
-        ws = new WebSocket(`${WS_URL}/ws/babies/${babyId}?token=${encodeURIComponent(token)}`);
+        ws = new WebSocket(`${wsUrl(getBaseUrl())}/ws/babies/${babyId}?token=${encodeURIComponent(token)}`);
         ws.onopen = () => { delay = 1000; onConn(true); ping = setInterval(() => ws?.send("ping"), 25000); };
         ws.onmessage = (m) => { try { onEvent(JSON.parse(String(m.data)) as LiveEvent); } catch { /* ignore */ } };
         ws.onclose = () => {

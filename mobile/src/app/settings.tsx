@@ -5,7 +5,6 @@ import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { getApi } from "../api";
-import { MOCK } from "../config";
 import { applyLanguage, type Lang } from "../i18n";
 import { useApp } from "../store/app";
 import { Banner, Button, Card, Chip, SectionTitle, s } from "../ui/components";
@@ -16,6 +15,8 @@ export default function Settings() {
   const qc = useQueryClient();
   const setLanguage = useApp((st) => st.setLanguage);
   const setToken = useApp((st) => st.setToken);
+  const demo = useApp((st) => st.demo);
+  const serverUrl = useApp((st) => st.serverUrl);
   const info = useQuery({ queryKey: ["system"], queryFn: () => getApi().systemInfo() });
   const [restart, setRestart] = useState(false);
   const lang = (i18n.language === "ar" ? "ar" : "en") as Lang;
@@ -43,7 +44,8 @@ export default function Settings() {
         <Text style={s.text}>{t("settings.llm")}: {onOff(info.data?.llm_enabled)}</Text>
         <Text style={s.text}>{t("settings.push")}: {onOff(info.data?.push_enabled)}</Text>
         <Text style={s.text}>MQTT: {onOff(info.data?.mqtt_connected)}</Text>
-        {MOCK && <Text style={s.muted}>{t("settings.mock")}</Text>}
+        <Text style={s.muted}>{demo ? t("settings.mock") : `${t("settings.server")}: ${serverUrl}`}</Text>
+        <Text style={s.muted}>{t("settings.changeServer")}</Text>
         <Text style={s.muted}>{t("insights.skinNote")}</Text>
       </Card>
 

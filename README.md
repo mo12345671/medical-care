@@ -97,7 +97,16 @@ cd backend; .venv\Scripts\uvicorn app.main:app --host 0.0.0.0 --port 8000
 | `TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional Telegram channel |
 | `LLM_PROVIDER` (`none`/`anthropic`), `ANTHROPIC_API_KEY`, `LLM_MODEL` | Optional AI-written explanations (backend only) |
 
+### Real data on the phone from any network (laptop server)
+1. Double-click **`start-server.bat`**. It starts the backend and a free Cloudflare tunnel (`tools/bin/cloudflared.exe`) and shows an address like `https://xxxx.trycloudflare.com`. The address is also copied to the clipboard and saved in `server-url.txt`.
+2. In the app's sign-in screen, choose **Real monitor**, paste the address, and sign in with `demo@example.com` / `demo-password-123`.
+3. On the Pico, set `DEVICE_ID = "device01"` in `config.py` (linked to the first demo baby), or add your own device ID under **More → Devices**.
+
+Keep the window open and the laptop on with the lid open; the script stops Windows from sleeping. The address changes each time the script restarts, so enter the new one in the app (sign out → sign-in screen).
+
 ## 5. Android app (Expo)
+**Ready-made APK:** https://github.com/mo12345671/medical-care/releases/download/latest-apk/neonatal-monitor.apk (built by GitHub on every push to `main`). Choose **Demo** or **Real monitor** on the sign-in screen.
+
 ```powershell
 cd mobile; npm install
 ```

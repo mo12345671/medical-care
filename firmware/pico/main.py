@@ -145,6 +145,10 @@ def send(payload):
 
 def build_reading():
     global seq
+    if seq == 0:
+        # start from the clock (NTP is synced before the first reading) so seq never repeats after a reboot;
+        # the backend drops a repeated (device_id, seq) as a duplicate
+        seq = int(time.time())
     temp, temp_ok = temp_sensor.read()
     q = beats.quality()
     bpm = beats.bpm()

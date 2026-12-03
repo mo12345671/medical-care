@@ -29,3 +29,7 @@ dist/
 *.log
 secrets/
 mobile/.env
+
+# downloaded tunnel program
+tools/bin/
+server-url.txt
