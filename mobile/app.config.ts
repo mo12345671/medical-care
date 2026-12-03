@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   name: "Neonatal Monitor",
   slug: "neonatal-monitor",
   scheme: "neonatalmonitor",
-  version: "0.1.0",
+  version: "0.2.0",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
